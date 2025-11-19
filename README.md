@@ -96,7 +96,7 @@ accounts:
 
 ### 🔐 IAM Permissions
 
-Create a read-only role with these permissions:
+Create a read-only role with these permissions for comprehensive security and cost analysis:
 
 ```json
 {
@@ -106,24 +106,42 @@ Create a read-only role with these permissions:
       "Effect": "Allow",
       "Action": [
         "ce:*",
+        "cur:*",
+        "budgets:*",
+        "support:*",
+        "compute-optimizer:*",
+        "savingsplans:*",
+        "pricing:*",
+        "wellarchitected:*",
         "config:*",
         "ec2:Describe*",
-        "iam:List*",
-        "iam:Get*",
+        "rds:Describe*",
         "s3:List*",
         "s3:Get*",
-        "guardduty:List*",
-        "guardduty:Get*",
-        "cloudtrail:Describe*",
-        "cloudtrail:LookupEvents",
-        "securityhub:GetFindings",
-        "inspector2:List*"
+        "elasticloadbalancing:Describe*",
+        "cloudwatch:*",
+        "lambda:List*",
+        "lambda:Get*",
+        "iam:List*",
+        "iam:Get*",
+        "organizations:*",
+        "tag:*",
+        "resource-groups:*"
       ],
       "Resource": "*"
     }
   ]
 }
 ```
+
+**Enhanced Cost Analysis Permissions:**
+- **Cost Explorer**: Full access to cost and usage data
+- **Budgets**: View budget configurations and alerts
+- **Savings Plans**: Analyze savings opportunities
+- **Pricing**: Access AWS pricing information
+- **Compute Optimizer**: Get rightsizing recommendations
+- **Trusted Advisor**: Cost optimization insights
+- **Well-Architected**: Cost pillar assessments
 
 ## 💻 Usage Examples
 
