@@ -36,6 +36,7 @@ make report   # Generate HTML report
 📊 **Resource Inventory** - Identify untagged, orphaned, and cost-optimization opportunities  
 ⚙️ **Configurable Assessments** - YAML-based configuration for flexible scanning  
 📄 **Enhanced Reporting** - Executive summaries, risk scoring, and prioritized remediation roadmaps  
+📊 **Interactive Dashboard** - Charts and graphs for risk trends and compliance tracking  
 🎯 **Actionable Intelligence** - Step-by-step remediation guides with business impact analysis
 
 ## 🚀 Quick Start
@@ -217,6 +218,7 @@ aws-security-tools/
 ```
 
 ### 📈 Report Features
+- **Executive Dashboard**: Interactive charts showing risk trends and compliance metrics
 - **Risk Scoring**: Weighted severity scoring (0-10 scale)
 - **Compliance Tracking**: Percentage of checks passing
 - **Prioritized Findings**: Sorted by risk score and business impact
@@ -257,7 +259,8 @@ Comprehensive report with risk scoring and remediation guidance:
 
 ### 🌐 Interactive HTML Dashboard
 Professional web-based report featuring:
-- **Executive Dashboard** - Risk metrics and compliance overview
+- **Executive Dashboard** - Risk metrics and compliance overview with interactive charts
+- **Visual Analytics** - Risk score trends and findings distribution graphs
 - **Interactive Findings** - Filterable by severity with detailed remediation steps
 - **Visual Roadmap** - Time-based action planning (immediate/short-term/long-term)
 - **Responsive Design** - Works on desktop and mobile devices
