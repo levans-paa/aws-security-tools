@@ -289,6 +289,17 @@ def security_assessment(profile=None):
 
 if __name__ == "__main__":
     import sys
+    from datetime import datetime
+    
     profile = sys.argv[1] if len(sys.argv) > 1 else None
     assessment = security_assessment(profile)
+    
+    # Save to file
+    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+    filename = f'security-assessment_{timestamp}.json'
+    
+    with open(filename, 'w') as f:
+        json.dump(assessment, f, indent=2, default=str)
+    
+    print(f"Assessment saved to: {filename}")
     print(json.dumps(assessment, indent=2, default=str))

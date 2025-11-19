@@ -134,9 +134,38 @@ class EnhancedSecurityReport:
         enhanced_findings.sort(key=lambda x: x['risk_score'], reverse=True)
         return enhanced_findings
     
+    def normalize_assessment_data(self, raw_data: Dict) -> Dict:
+        """Normalize single account or multi-account data to consistent format"""
+        # Check if this is single account format (has 'cis_benchmarks' at root level)
+        if 'cis_benchmarks' in raw_data:
+            # Convert single account format to multi-account format
+            normalized = {
+                'assessment_timestamp': raw_data.get('timestamp', datetime.now().isoformat()),
+                'accounts': {
+                    'current-account': {
+                        'regions': {
+                            'us-east-1': {  # Default region for single account
+                                'cis_benchmarks': raw_data.get('cis_benchmarks', {}),
+                                'inventory': {
+                                    'untagged_instances': raw_data.get('resource_inventory', {}).get('untagged_resources', {}).get('instances', 0),
+                                    'potential_monthly_savings': raw_data.get('resource_inventory', {}).get('orphaned_resources', {}).get('potential_monthly_savings', 0.0)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            return normalized
+        else:
+            # Already in multi-account format
+            return raw_data
+    
     def generate_enhanced_report(self, assessment_data: Dict) -> Dict:
-        executive_summary = self.generate_executive_summary(assessment_data)
-        enhanced_findings = self.enhance_findings(assessment_data)
+        # Normalize the data first
+        normalized_data = self.normalize_assessment_data(assessment_data)
+        
+        executive_summary = self.generate_executive_summary(normalized_data)
+        enhanced_findings = self.enhance_findings(normalized_data)
         
         return {
             'report_metadata': {
@@ -147,7 +176,7 @@ class EnhancedSecurityReport:
             'executive_summary': executive_summary,
             'findings': enhanced_findings,
             'remediation_roadmap': self.generate_roadmap(enhanced_findings),
-            'raw_assessment_data': assessment_data
+            'raw_assessment_data': normalized_data
         }
     
     def generate_html_report(self, enhanced_report: Dict, output_file: str = None) -> str:
