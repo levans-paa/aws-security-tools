@@ -244,7 +244,7 @@ class EnhancedSecurityReport:
             'report_metadata': {
                 'report_version': '2.0',
                 'generated_at': datetime.now().isoformat(),
-                'report_type': 'AWS Security Assessment - Enhanced'
+                'report_type': 'AWS Security Assessment - Enhanced by Peter Hallen Security Services'
             },
             'executive_summary': executive_summary,
             'findings': enhanced_findings,
@@ -275,10 +275,11 @@ class EnhancedSecurityReport:
         roadmap = report['remediation_roadmap']
         
         severity_colors = {
-            'CRITICAL': '#dc3545',
-            'HIGH': '#fd7e14', 
-            'MEDIUM': '#ffc107',
-            'LOW': '#28a745'
+            'CRITICAL': '#e74c3c',
+            'HIGH': '#e67e22', 
+            'MEDIUM': '#f39c12',
+            'LOW': '#27ae60',
+            'INFO': '#3498db'
         }
         
         findings_html = ""
@@ -312,12 +313,12 @@ class EnhancedSecurityReport:
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AWS Security Assessment Report</title>
+    <title>AWS Security Assessment Report - Peter Hallen Security Services</title>
     <style>
         * {{ margin: 0; padding: 0; box-sizing: border-box; }}
-        body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #333; background: #f8f9fa; }}
+        body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #2c3e50; background: #ecf0f1; }}
         .container {{ max-width: 1200px; margin: 0 auto; padding: 20px; }}
-        .header {{ background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px; margin-bottom: 30px; text-align: center; }}
+        .header {{ background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; padding: 30px; border-radius: 12px; margin-bottom: 30px; text-align: center; box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3); }}
         .header h1 {{ font-size: 2.5em; margin-bottom: 10px; }}
         .header p {{ font-size: 1.1em; opacity: 0.9; }}
         
@@ -329,19 +330,19 @@ class EnhancedSecurityReport:
         .compliance {{ color: #28a745; }}
         .findings-count {{ color: #dc3545; }}
         
-        .section {{ background: white; margin-bottom: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }}
-        .section-header {{ background: #f8f9fa; padding: 20px; border-bottom: 1px solid #dee2e6; border-radius: 10px 10px 0 0; }}
-        .section-content {{ padding: 20px; }}
+        .section {{ background: white; margin-bottom: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border: 1px solid #e8ecef; }}
+        .section-header {{ background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%); color: white; padding: 20px; border-radius: 12px 12px 0 0; }}
+        .section-content {{ padding: 25px; }}
         
         .filter-buttons {{ margin-bottom: 20px; }}
         .filter-btn {{ background: #6c757d; color: white; border: none; padding: 8px 16px; margin-right: 10px; border-radius: 5px; cursor: pointer; }}
         .filter-btn.active {{ background: #007bff; }}
         .filter-btn:hover {{ opacity: 0.8; }}
         
-        .finding-card {{ border: 1px solid #dee2e6; border-radius: 8px; margin-bottom: 20px; overflow: hidden; }}
-        .finding-header {{ background: #f8f9fa; padding: 15px; display: flex; justify-content: space-between; align-items: center; }}
-        .finding-header h3 {{ margin: 0; }}
-        .severity-badge {{ color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.8em; font-weight: bold; }}
+        .finding-card {{ border: 1px solid #e8ecef; border-radius: 10px; margin-bottom: 20px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }}
+        .finding-header {{ background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e8ecef; }}
+        .finding-header h3 {{ margin: 0; color: #2c3e50; }}
+        .severity-badge {{ color: white; padding: 6px 14px; border-radius: 25px; font-size: 0.85em; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }}
         .finding-details {{ padding: 15px; }}
         .remediation-steps {{ margin-top: 15px; }}
         .remediation-steps ol {{ margin-left: 20px; }}
@@ -365,6 +366,7 @@ class EnhancedSecurityReport:
         <div class="header">
             <h1>🛡️ AWS Security Assessment</h1>
             <p>Generated on {exec_summary['assessment_timestamp'][:19].replace('T', ' ')}</p>
+            <p style="margin-top: 10px; font-size: 14px; color: #ecf0f1;">Report by <a href="https://peterhallen.com" target="_blank" style="color: white; text-decoration: none; font-weight: bold; border-bottom: 1px solid rgba(255,255,255,0.5);">Peter Hallen Security Services</a></p>
         </div>
         
         <div class="dashboard">
