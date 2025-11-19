@@ -14,6 +14,123 @@ class EnhancedSecurityReport:
             'INFO': 1
         }
         
+        # Compliance framework mappings
+        self.compliance_frameworks = {
+            'SOC2': {
+                'name': 'SOC 2 Type II',
+                'controls': {
+                    'CC6.1': ['1.2_root_mfa', '1.4_access_key_rotation'],  # Logical Access Controls
+                    'CC6.2': ['1.5_password_policy'],  # Authentication
+                    'CC6.3': ['4.1_security_groups'],  # Network Security
+                    'CC6.7': ['2.2.1_ebs_encryption'],  # Data Encryption
+                    'CC7.2': ['2.9_vpc_flow_logs']  # System Monitoring
+                }
+            },
+            'ISO27001': {
+                'name': 'ISO 27001:2013',
+                'controls': {
+                    'A.9.2.1': ['1.2_root_mfa'],  # User registration and de-registration
+                    'A.9.2.2': ['1.4_access_key_rotation'],  # User access provisioning
+                    'A.9.4.3': ['1.5_password_policy'],  # Password management system
+                    'A.10.1.1': ['2.2.1_ebs_encryption'],  # Cryptographic controls
+                    'A.12.4.1': ['2.9_vpc_flow_logs'],  # Event logging
+                    'A.13.1.1': ['4.1_security_groups']  # Network controls
+                }
+            },
+            'CIS': {
+                'name': 'CIS AWS Foundations Benchmark',
+                'controls': {
+                    '1.2': ['1.2_root_mfa'],
+                    '1.4': ['1.4_access_key_rotation'],
+                    '1.5': ['1.5_password_policy'],
+                    '2.2.1': ['2.2.1_ebs_encryption'],
+                    '2.9': ['2.9_vpc_flow_logs'],
+                    '4.1': ['4.1_security_groups']
+                }
+            }
+        }
+        
+        # Control descriptions for detailed reporting
+        self.control_descriptions = {
+            'SOC2': {
+                'CC6.1': 'Logical Access Controls - The entity implements logical access security software, infrastructure, and architectures over protected information assets.',
+                'CC6.2': 'Authentication - Prior to issuing system credentials and granting system access, the entity registers and authorizes new internal and external users.',
+                'CC6.3': 'Network Security - The entity authorizes, modifies, or removes access to data, software, functions, and other protected information assets.',
+                'CC6.7': 'Data Encryption - The entity restricts the transmission, movement, and removal of information to authorized internal and external users.',
+                'CC7.2': 'System Monitoring - The entity monitors system components and the operation of controls to detect anomalies.'
+            },
+            'ISO27001': {
+                'A.9.2.1': 'User Registration and De-registration - A formal user registration and de-registration process shall be implemented to enable assignment of access rights.',
+                'A.9.2.2': 'User Access Provisioning - A formal user access provisioning process shall be implemented to assign or revoke access rights for all user types.',
+                'A.9.4.3': 'Password Management System - Password management systems shall be interactive and shall ensure quality passwords.',
+                'A.10.1.1': 'Cryptographic Controls - A policy on the use of cryptographic controls for protection of information shall be developed and implemented.',
+                'A.12.4.1': 'Event Logging - Event logs recording user activities, exceptions, faults and information security events shall be produced.',
+                'A.13.1.1': 'Network Controls - Networks shall be managed and controlled to protect information in systems and applications.'
+            },
+            'CIS': {
+                '1.2': 'Ensure multi-factor authentication (MFA) is enabled for the root user account',
+                '1.4': 'Ensure access keys are rotated every 90 days or less',
+                '1.5': 'Ensure IAM password policy requires minimum length of 14 or greater',
+                '2.2.1': 'Ensure EBS volume encryption is enabled',
+                '2.9': 'Ensure VPC flow logging is enabled in all VPCs',
+                '4.1': 'Ensure no security groups allow ingress from 0.0.0.0/0 to port 22'
+            }
+        }
+        
+        # Remediation links for compliance controls
+        self.control_remediation_links = {
+            'SOC2': {
+                'CC6.1': 'https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#enable-mfa-for-privileged-users',
+                'CC6.2': 'https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_passwords_account-policy.html',
+                'CC6.3': 'https://docs.aws.amazon.com/vpc/latest/userguide/VPC_SecurityGroups.html',
+                'CC6.7': 'https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EBSEncryption.html',
+                'CC7.2': 'https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html'
+            },
+            'ISO27001': {
+                'A.9.2.1': 'https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#enable-mfa-for-privileged-users',
+                'A.9.2.2': 'https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#rotate-credentials',
+                'A.9.4.3': 'https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_passwords_account-policy.html',
+                'A.10.1.1': 'https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EBSEncryption.html',
+                'A.12.4.1': 'https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html',
+                'A.13.1.1': 'https://docs.aws.amazon.com/vpc/latest/userguide/VPC_SecurityGroups.html'
+            },
+            'CIS': {
+                '1.2': 'https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html#id_root-user_manage_mfa',
+                '1.4': 'https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html#Using_RotateAccessKey',
+                '1.5': 'https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_passwords_account-policy.html',
+                '2.2.1': 'https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EBSEncryption.html#encryption-by-default',
+                '2.9': 'https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html#create-flow-log',
+                '4.1': 'https://docs.aws.amazon.com/vpc/latest/userguide/VPC_SecurityGroups.html#sg-rules'
+            }
+        }
+        
+        # Simple, natural language descriptions for non-technical stakeholders
+        self.control_simple_descriptions = {
+            'SOC2': {
+                'CC6.1': 'Ensure only authorized people can access your systems and data by requiring proper login credentials.',
+                'CC6.2': 'Verify who someone is before giving them access to your systems (like checking ID at a building entrance).',
+                'CC6.3': 'Control what parts of your network people can access, like having different security zones in a building.',
+                'CC6.7': 'Protect sensitive data by scrambling it so unauthorized people cannot read it.',
+                'CC7.2': 'Keep detailed logs of who accessed what and when, like a security camera system for your data.'
+            },
+            'ISO27001': {
+                'A.9.2.1': 'Have a formal process for giving new employees access to systems and removing access when they leave.',
+                'A.9.2.2': 'Control what each person can access based on their job role, like giving different key cards to different employees.',
+                'A.9.4.3': 'Require strong passwords that are hard to guess and change them regularly.',
+                'A.10.1.1': 'Use encryption to protect sensitive information, like putting documents in a locked safe.',
+                'A.12.4.1': 'Keep detailed records of all system activities to detect suspicious behavior.',
+                'A.13.1.1': 'Secure your network connections like having proper locks and alarms on all doors.'
+            },
+            'CIS': {
+                '1.2': 'Require a second form of identification (like a phone code) when logging into the main administrator account.',
+                '1.4': 'Change access keys regularly, like changing the locks on your building every few months.',
+                '1.5': 'Require passwords to be long and complex enough to resist hacking attempts.',
+                '2.2.1': 'Automatically encrypt all data storage, like having a safe that locks itself.',
+                '2.9': 'Monitor all network traffic to detect suspicious activity, like having security guards watch all entrances.',
+                '4.1': 'Do not leave network ports wide open to the internet, like not leaving your front door unlocked.'
+            }
+        }
+        
         self.remediation_templates = {
             '1.2_root_mfa': {
                 'title': 'Enable MFA for Root Account',
@@ -118,7 +235,74 @@ class EnhancedSecurityReport:
             }
         }
     
+    def calculate_compliance_scores(self, findings: List[Dict]) -> Dict:
+        """Calculate compliance scores for different frameworks"""
+        # Create a mapping of check IDs to their status
+        check_status = {}
+        for finding in findings:
+            # Extract check ID from finding ID or title
+            check_id = finding.get('id', '')
+            check_status[check_id] = finding.get('status', 'FAIL')
+        
+        compliance_scores = {}
+        
+        for framework_id, framework in self.compliance_frameworks.items():
+            total_controls = len(framework['controls'])
+            passed_controls = 0
+            
+            control_details = {}
+            
+            for control_id, check_ids in framework['controls'].items():
+                # Check if all required checks for this control pass
+                control_passed = True
+                control_checks = []
+                
+                for check_id in check_ids:
+                    status = check_status.get(check_id, 'FAIL')
+                    control_checks.append({
+                        'check_id': check_id,
+                        'status': status
+                    })
+                    if status != 'PASS':
+                        control_passed = False
+                
+                control_details[control_id] = {
+                    'passed': control_passed,
+                    'checks': control_checks
+                }
+                
+                if control_passed:
+                    passed_controls += 1
+            
+            compliance_percentage = (passed_controls / total_controls * 100) if total_controls > 0 else 0
+            
+            compliance_scores[framework_id] = {
+                'name': framework['name'],
+                'score': round(compliance_percentage, 1),
+                'passed_controls': passed_controls,
+                'total_controls': total_controls,
+                'control_details': control_details
+            }
+        
+        return compliance_scores
+    
     def calculate_risk_score(self, findings: List[Dict]) -> float:
+        """Calculate overall risk score based on findings severity"""
+        if not findings:
+            return 0.0
+        
+        total_weight = 0
+        max_possible_weight = 0
+        
+        for finding in findings:
+            severity = finding.get('severity', 'MEDIUM')
+            weight = self.risk_weights.get(severity, 5)
+            total_weight += weight
+            max_possible_weight += 10  # Maximum weight (CRITICAL)
+        
+        # Convert to 0-10 scale
+        risk_score = (total_weight / max_possible_weight) * 10 if max_possible_weight > 0 else 0
+        return min(10.0, round(risk_score, 1))
         if not findings:
             return 0.0
         
@@ -239,6 +423,7 @@ class EnhancedSecurityReport:
         
         executive_summary = self.generate_executive_summary(normalized_data)
         enhanced_findings = self.enhance_findings(normalized_data)
+        compliance_scores = self.calculate_compliance_scores(enhanced_findings)
         
         return {
             'report_metadata': {
@@ -248,6 +433,7 @@ class EnhancedSecurityReport:
             },
             'executive_summary': executive_summary,
             'findings': enhanced_findings,
+            'compliance_scores': compliance_scores,
             'remediation_roadmap': self.generate_roadmap(enhanced_findings),
             'raw_assessment_data': normalized_data
         }
@@ -318,6 +504,69 @@ class EnhancedSecurityReport:
                 </div>
             </div>
             """
+        
+        # Helper function for control descriptions
+        def get_control_description(framework_id, control_id):
+            return self.control_descriptions.get(framework_id, {}).get(control_id, 'Control description not available')
+        
+        # Helper function for remediation links
+        def get_remediation_link(framework_id, control_id):
+            return self.control_remediation_links.get(framework_id, {}).get(control_id, '#')
+        
+        # Helper function for simple descriptions
+        def get_simple_description(framework_id, control_id):
+            return self.control_simple_descriptions.get(framework_id, {}).get(control_id, 'Simple description not available')
+        
+        # Generate compliance details HTML
+        compliance_details_html = ""
+        for framework_id, framework_data in report.get('compliance_scores', {}).items():
+            compliance_details_html += f'''
+            <div style="margin-top: 30px;">
+                <h3>{framework_data["name"]} - Control Details</h3>
+                <div style="display: grid; gap: 15px; margin-top: 15px;">
+            '''
+            
+            for control_id, control_info in framework_data["control_details"].items():
+                bg_color = '#f8fff8' if control_info['passed'] else '#fff8f8'
+                status_color = '#27ae60' if control_info['passed'] else '#e74c3c'
+                status_text = '✅ PASS' if control_info['passed'] else '❌ FAIL'
+                description = get_control_description(framework_id, control_id)
+                simple_description = get_simple_description(framework_id, control_id)
+                remediation_link = get_remediation_link(framework_id, control_id)
+                
+                checks_html = ""
+                for check in control_info['checks']:
+                    check_color = '#27ae60' if check['status'] == 'PASS' else '#e74c3c'
+                    checks_html += f'<span style="margin-left: 10px; color: {check_color};">{check["check_id"]} ({check["status"]})</span>'
+                
+                compliance_details_html += f'''
+                    <div style="border: 1px solid #e8ecef; border-radius: 8px; padding: 15px; background: {bg_color};">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <strong>{control_id}</strong>
+                            <span style="color: {status_color}; font-weight: bold;">{status_text}</span>
+                        </div>
+                        <div style="font-size: 0.9em; color: #666; margin-bottom: 10px;">
+                            <strong>What this means:</strong> {simple_description}
+                        </div>
+                        <div style="font-size: 0.85em; color: #888; margin-bottom: 10px; font-style: italic;">
+                            <strong>Technical details:</strong> {description}
+                        </div>
+                        <div style="font-size: 0.85em;">
+                            <strong>Checks:</strong>
+                            {checks_html}
+                        </div>
+                        <div style="margin-top: 10px;">
+                            <a href="{remediation_link}" target="_blank" style="color: #3498db; text-decoration: none; font-size: 0.85em;">
+                                📖 AWS Remediation Guide →
+                            </a>
+                        </div>
+                    </div>
+                '''
+            
+            compliance_details_html += '''
+                </div>
+            </div>
+            '''
         
         return f"""
 <!DOCTYPE html>
@@ -455,6 +704,28 @@ class EnhancedSecurityReport:
                         <div class="summary-label">Total Findings</div>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <!-- Compliance Scoring Section -->
+        <div class="section">
+            <div class="section-header">
+                <h2>📋 Compliance Frameworks</h2>
+            </div>
+            <div class="section-content">
+                <div class="dashboard">
+                    {"".join([f'''
+                    <div class="dashboard-card">
+                        <h3>{framework_data["name"]}</h3>
+                        <div class="metric">
+                            <div class="metric-value" style="color: {'#27ae60' if framework_data['score'] >= 80 else '#e67e22' if framework_data['score'] >= 60 else '#e74c3c'}">{framework_data["score"]:.1f}%</div>
+                            <div class="metric-label">{framework_data["passed_controls"]}/{framework_data["total_controls"]} Controls</div>
+                        </div>
+                    </div>
+                    ''' for framework_id, framework_data in report.get('compliance_scores', {}).items()])}
+                </div>
+                
+                {compliance_details_html}
             </div>
         </div>
 
