@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import json
+import os
 from datetime import datetime
 from typing import Dict, List, Any
 
@@ -366,8 +367,22 @@ class EnhancedSecurityReport:
         }
 
 def main():
-    # Example usage
-    with open('security-assessment_20251118_195043.json', 'r') as f:
+    # Find latest assessment file
+    import glob
+    assessment_files = glob.glob('security-assessment_*.json')
+    
+    if not assessment_files:
+        print("❌ No assessment files found.")
+        print("Run an assessment first:")
+        print("  python3 security-assessment.py")
+        print("  python3 multi-account-assessment.py")
+        return
+    
+    # Use the most recent file
+    latest_file = max(assessment_files, key=os.path.getctime)
+    print(f"📊 Using assessment file: {latest_file}")
+    
+    with open(latest_file, 'r') as f:
         raw_data = json.load(f)
     
     reporter = EnhancedSecurityReport()
