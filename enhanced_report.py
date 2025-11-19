@@ -1,0 +1,392 @@
+#!/usr/bin/env python3
+import json
+from datetime import datetime
+from typing import Dict, List, Any
+
+class EnhancedSecurityReport:
+    def __init__(self):
+        self.risk_weights = {
+            'CRITICAL': 10,
+            'HIGH': 8,
+            'MEDIUM': 5,
+            'LOW': 2,
+            'INFO': 1
+        }
+        
+        self.remediation_templates = {
+            '1.2_root_mfa': {
+                'title': 'Enable MFA for Root Account',
+                'severity': 'HIGH',
+                'risk_score': 9.0,
+                'remediation_effort': 'LOW',
+                'business_impact': 'Prevents account takeover and unauthorized access',
+                'remediation_steps': [
+                    'Sign in to AWS Management Console as root user',
+                    'Navigate to IAM > Security credentials',
+                    'Assign MFA device (hardware token recommended)',
+                    'Test MFA functionality'
+                ],
+                'aws_docs': 'https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_enable_virtual.html'
+            },
+            '2.2.1_ebs_encryption': {
+                'title': 'Enable EBS Volume Encryption',
+                'severity': 'MEDIUM',
+                'risk_score': 6.5,
+                'remediation_effort': 'MEDIUM',
+                'business_impact': 'Protects data at rest from unauthorized access',
+                'remediation_steps': [
+                    'Enable EBS encryption by default in EC2 settings',
+                    'Create encrypted snapshots of existing volumes',
+                    'Replace unencrypted volumes with encrypted ones',
+                    'Update launch templates and AMIs'
+                ],
+                'aws_docs': 'https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EBSEncryption.html'
+            }
+        }
+    
+    def calculate_risk_score(self, findings: List[Dict]) -> float:
+        if not findings:
+            return 0.0
+        
+        total_score = sum(
+            self.risk_weights.get(finding.get('severity', 'LOW'), 1) 
+            for finding in findings
+        )
+        max_possible = len(findings) * 10
+        return round((total_score / max_possible) * 10, 1)
+    
+    def generate_executive_summary(self, assessment_data: Dict) -> Dict:
+        all_findings = []
+        total_accounts = 0
+        compliant_checks = 0
+        total_checks = 0
+        
+        for account_name, account_data in assessment_data.get('accounts', {}).items():
+            if 'error' in account_data:
+                continue
+                
+            total_accounts += 1
+            
+            for region, region_data in account_data.get('regions', {}).items():
+                cis_results = region_data.get('cis_benchmarks', {})
+                
+                for check_id, result in cis_results.items():
+                    if isinstance(result, dict):
+                        total_checks += 1
+                        if result.get('status') == 'PASS':
+                            compliant_checks += 1
+                        elif result.get('status') == 'FAIL':
+                            template = self.remediation_templates.get(check_id, {})
+                            all_findings.append({
+                                'check_id': check_id,
+                                'severity': template.get('severity', 'MEDIUM'),
+                                'account': account_name,
+                                'region': region
+                            })
+        
+        critical_findings = len([f for f in all_findings if f['severity'] == 'CRITICAL'])
+        high_findings = len([f for f in all_findings if f['severity'] == 'HIGH'])
+        
+        compliance_percentage = round((compliant_checks / total_checks * 100) if total_checks > 0 else 0, 1)
+        overall_risk_score = self.calculate_risk_score(all_findings)
+        
+        return {
+            'assessment_timestamp': datetime.now().isoformat(),
+            'accounts_assessed': total_accounts,
+            'overall_risk_score': overall_risk_score,
+            'compliance_percentage': compliance_percentage,
+            'critical_findings': critical_findings,
+            'high_findings': high_findings,
+            'total_findings': len(all_findings),
+            'high_priority_actions': critical_findings + high_findings
+        }
+    
+    def enhance_findings(self, assessment_data: Dict) -> List[Dict]:
+        enhanced_findings = []
+        
+        for account_name, account_data in assessment_data.get('accounts', {}).items():
+            if 'error' in account_data:
+                continue
+                
+            for region, region_data in account_data.get('regions', {}).items():
+                cis_results = region_data.get('cis_benchmarks', {})
+                
+                for check_id, result in cis_results.items():
+                    if isinstance(result, dict) and result.get('status') == 'FAIL':
+                        template = self.remediation_templates.get(check_id, {})
+                        
+                        enhanced_findings.append({
+                            'id': check_id,
+                            'account': account_name,
+                            'region': region,
+                            'title': template.get('title', f'CIS Check {check_id}'),
+                            'severity': template.get('severity', 'MEDIUM'),
+                            'risk_score': template.get('risk_score', 5.0),
+                            'remediation_effort': template.get('remediation_effort', 'MEDIUM'),
+                            'business_impact': template.get('business_impact', 'Security risk'),
+                            'remediation_steps': template.get('remediation_steps', []),
+                            'aws_documentation': template.get('aws_docs', ''),
+                            'detected_at': datetime.now().isoformat()
+                        })
+        
+        # Sort by risk score descending
+        enhanced_findings.sort(key=lambda x: x['risk_score'], reverse=True)
+        return enhanced_findings
+    
+    def generate_enhanced_report(self, assessment_data: Dict) -> Dict:
+        executive_summary = self.generate_executive_summary(assessment_data)
+        enhanced_findings = self.enhance_findings(assessment_data)
+        
+        return {
+            'report_metadata': {
+                'report_version': '2.0',
+                'generated_at': datetime.now().isoformat(),
+                'report_type': 'AWS Security Assessment - Enhanced'
+            },
+            'executive_summary': executive_summary,
+            'findings': enhanced_findings,
+            'remediation_roadmap': self.generate_roadmap(enhanced_findings),
+            'raw_assessment_data': assessment_data
+        }
+    
+    def generate_html_report(self, enhanced_report: Dict, output_file: str = None) -> str:
+        """Generate HTML report from enhanced report data"""
+        if not output_file:
+            timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+            output_file = f'security_report_{timestamp}.html'
+        
+        html_content = self._create_html_template(enhanced_report)
+        
+        with open(output_file, 'w') as f:
+            f.write(html_content)
+        
+        return output_file
+    
+    def _create_html_template(self, report: Dict) -> str:
+        """Create HTML template with embedded CSS and JavaScript"""
+        exec_summary = report['executive_summary']
+        findings = report['findings']
+        roadmap = report['remediation_roadmap']
+        
+        severity_colors = {
+            'CRITICAL': '#dc3545',
+            'HIGH': '#fd7e14', 
+            'MEDIUM': '#ffc107',
+            'LOW': '#28a745'
+        }
+        
+        findings_html = ""
+        for finding in findings:
+            color = severity_colors.get(finding['severity'], '#6c757d')
+            steps_html = "".join([f"<li>{step}</li>" for step in finding['remediation_steps']])
+            
+            findings_html += f"""
+            <div class="finding-card" data-severity="{finding['severity']}">
+                <div class="finding-header">
+                    <h3>{finding['title']}</h3>
+                    <span class="severity-badge" style="background-color: {color}">{finding['severity']}</span>
+                </div>
+                <div class="finding-details">
+                    <p><strong>Risk Score:</strong> {finding['risk_score']}/10</p>
+                    <p><strong>Account:</strong> {finding['account']} | <strong>Region:</strong> {finding['region']}</p>
+                    <p><strong>Business Impact:</strong> {finding['business_impact']}</p>
+                    <p><strong>Remediation Effort:</strong> {finding['remediation_effort']}</p>
+                    <div class="remediation-steps">
+                        <h4>Remediation Steps:</h4>
+                        <ol>{steps_html}</ol>
+                    </div>
+                    {f'<p><a href="{finding["aws_documentation"]}" target="_blank">📖 AWS Documentation</a></p>' if finding.get('aws_documentation') else ''}
+                </div>
+            </div>
+            """
+        
+        return f"""
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS Security Assessment Report</title>
+    <style>
+        * {{ margin: 0; padding: 0; box-sizing: border-box; }}
+        body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #333; background: #f8f9fa; }}
+        .container {{ max-width: 1200px; margin: 0 auto; padding: 20px; }}
+        .header {{ background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px; margin-bottom: 30px; text-align: center; }}
+        .header h1 {{ font-size: 2.5em; margin-bottom: 10px; }}
+        .header p {{ font-size: 1.1em; opacity: 0.9; }}
+        
+        .dashboard {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px; }}
+        .metric-card {{ background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); text-align: center; }}
+        .metric-value {{ font-size: 2.5em; font-weight: bold; margin-bottom: 5px; }}
+        .metric-label {{ color: #666; font-size: 0.9em; }}
+        .risk-score {{ color: #fd7e14; }}
+        .compliance {{ color: #28a745; }}
+        .findings-count {{ color: #dc3545; }}
+        
+        .section {{ background: white; margin-bottom: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }}
+        .section-header {{ background: #f8f9fa; padding: 20px; border-bottom: 1px solid #dee2e6; border-radius: 10px 10px 0 0; }}
+        .section-content {{ padding: 20px; }}
+        
+        .filter-buttons {{ margin-bottom: 20px; }}
+        .filter-btn {{ background: #6c757d; color: white; border: none; padding: 8px 16px; margin-right: 10px; border-radius: 5px; cursor: pointer; }}
+        .filter-btn.active {{ background: #007bff; }}
+        .filter-btn:hover {{ opacity: 0.8; }}
+        
+        .finding-card {{ border: 1px solid #dee2e6; border-radius: 8px; margin-bottom: 20px; overflow: hidden; }}
+        .finding-header {{ background: #f8f9fa; padding: 15px; display: flex; justify-content: space-between; align-items: center; }}
+        .finding-header h3 {{ margin: 0; }}
+        .severity-badge {{ color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.8em; font-weight: bold; }}
+        .finding-details {{ padding: 15px; }}
+        .remediation-steps {{ margin-top: 15px; }}
+        .remediation-steps ol {{ margin-left: 20px; }}
+        .remediation-steps li {{ margin-bottom: 5px; }}
+        
+        .roadmap {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }}
+        .roadmap-item {{ border: 1px solid #dee2e6; border-radius: 8px; padding: 20px; }}
+        .roadmap-header {{ font-weight: bold; margin-bottom: 10px; }}
+        .immediate {{ border-left: 4px solid #dc3545; }}
+        .short-term {{ border-left: 4px solid #ffc107; }}
+        .long-term {{ border-left: 4px solid #28a745; }}
+        
+        @media (max-width: 768px) {{
+            .dashboard {{ grid-template-columns: 1fr; }}
+            .roadmap {{ grid-template-columns: 1fr; }}
+        }}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ AWS Security Assessment</h1>
+            <p>Generated on {exec_summary['assessment_timestamp'][:19].replace('T', ' ')}</p>
+        </div>
+        
+        <div class="dashboard">
+            <div class="metric-card">
+                <div class="metric-value risk-score">{exec_summary['overall_risk_score']}</div>
+                <div class="metric-label">Risk Score (0-10)</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value compliance">{exec_summary['compliance_percentage']}%</div>
+                <div class="metric-label">Compliance</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value findings-count">{exec_summary['total_findings']}</div>
+                <div class="metric-label">Total Findings</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value">{exec_summary['high_priority_actions']}</div>
+                <div class="metric-label">High Priority Actions</div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-header">
+                <h2>🔍 Security Findings</h2>
+            </div>
+            <div class="section-content">
+                <div class="filter-buttons">
+                    <button class="filter-btn active" onclick="filterFindings('ALL')">All</button>
+                    <button class="filter-btn" onclick="filterFindings('CRITICAL')">Critical</button>
+                    <button class="filter-btn" onclick="filterFindings('HIGH')">High</button>
+                    <button class="filter-btn" onclick="filterFindings('MEDIUM')">Medium</button>
+                    <button class="filter-btn" onclick="filterFindings('LOW')">Low</button>
+                </div>
+                <div id="findings-container">
+                    {findings_html}
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-header">
+                <h2>🗓️ Remediation Roadmap</h2>
+            </div>
+            <div class="section-content">
+                <div class="roadmap">
+                    <div class="roadmap-item immediate">
+                        <div class="roadmap-header">🚨 Immediate Action (0-7 days)</div>
+                        <p><strong>{roadmap['immediate_action_required']['count']}</strong> critical items requiring immediate attention</p>
+                    </div>
+                    <div class="roadmap-item short-term">
+                        <div class="roadmap-header">⚡ Short-term (1-4 weeks)</div>
+                        <p><strong>{roadmap['short_term_improvements']['count']}</strong> improvements to implement</p>
+                    </div>
+                    <div class="roadmap-item long-term">
+                        <div class="roadmap-header">📈 Long-term (1-3 months)</div>
+                        <p><strong>{roadmap['long_term_enhancements']['count']}</strong> enhancements for ongoing security</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function filterFindings(severity) {{
+            const findings = document.querySelectorAll('.finding-card');
+            const buttons = document.querySelectorAll('.filter-btn');
+            
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            findings.forEach(finding => {{
+                if (severity === 'ALL' || finding.dataset.severity === severity) {{
+                    finding.style.display = 'block';
+                }} else {{
+                    finding.style.display = 'none';
+                }}
+            }});
+        }}
+    </script>
+</body>
+</html>
+        """
+    
+    def generate_roadmap(self, findings: List[Dict]) -> Dict:
+        critical_high = [f for f in findings if f['severity'] in ['CRITICAL', 'HIGH']]
+        medium = [f for f in findings if f['severity'] == 'MEDIUM']
+        low = [f for f in findings if f['severity'] == 'LOW']
+        
+        return {
+            'immediate_action_required': {
+                'timeframe': '0-7 days',
+                'findings': critical_high[:3],
+                'count': len(critical_high)
+            },
+            'short_term_improvements': {
+                'timeframe': '1-4 weeks', 
+                'findings': medium[:5],
+                'count': len(medium)
+            },
+            'long_term_enhancements': {
+                'timeframe': '1-3 months',
+                'findings': low[:5],
+                'count': len(low)
+            }
+        }
+
+def main():
+    # Example usage
+    with open('security-assessment_20251118_195043.json', 'r') as f:
+        raw_data = json.load(f)
+    
+    reporter = EnhancedSecurityReport()
+    enhanced_report = reporter.generate_enhanced_report(raw_data)
+    
+    # Save enhanced JSON report
+    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+    json_filename = f'enhanced_security_report_{timestamp}.json'
+    
+    with open(json_filename, 'w') as f:
+        json.dump(enhanced_report, f, indent=2, default=str)
+    
+    # Generate HTML report
+    html_filename = reporter.generate_html_report(enhanced_report)
+    
+    print(f"Enhanced JSON report saved to: {json_filename}")
+    print(f"HTML report saved to: {html_filename}")
+    print(f"Risk Score: {enhanced_report['executive_summary']['overall_risk_score']}/10")
+    print(f"Compliance: {enhanced_report['executive_summary']['compliance_percentage']}%")
+
+if __name__ == "__main__":
+    main()

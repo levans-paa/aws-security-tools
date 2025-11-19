@@ -189,14 +189,33 @@ class MultiAccountSecurityAssessment:
     
     def save_results(self, results):
         """Save results to file"""
-        if self.config['output']['save_to_file']:
-            timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-            filename = f"{self.config['output']['file_prefix']}_{timestamp}.json"
+        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+        filename = f"security-assessment_{timestamp}.json"
+        
+        with open(Path(__file__).parent / filename, 'w') as f:
+            json.dump(results, f, indent=2, default=str)
+        
+        # Generate enhanced report
+        try:
+            from enhanced_report import EnhancedSecurityReport
+            reporter = EnhancedSecurityReport()
+            enhanced_report = reporter.generate_enhanced_report(results)
             
-            with open(Path(__file__).parent / filename, 'w') as f:
-                json.dump(results, f, indent=2, default=str)
+            enhanced_filename = f'enhanced_security_report_{timestamp}.json'
+            with open(Path(__file__).parent / enhanced_filename, 'w') as f:
+                json.dump(enhanced_report, f, indent=2, default=str)
+            
+            # Generate HTML report
+            html_filename = reporter.generate_html_report(enhanced_report)
             
             print(f"Results saved to: {filename}")
+            print(f"Enhanced report saved to: {enhanced_filename}")
+            print(f"HTML report saved to: {html_filename}")
+            print(f"Risk Score: {enhanced_report['executive_summary']['overall_risk_score']}/10")
+            print(f"Compliance: {enhanced_report['executive_summary']['compliance_percentage']}%")
+        except ImportError:
+            print(f"Results saved to: {filename}")
+            print("Enhanced reporting not available")
 
 def main():
     parser = argparse.ArgumentParser(description='Multi-account AWS security assessment')

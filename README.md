@@ -11,7 +11,8 @@
 🚨 **Threat Intelligence** - GuardDuty integration and suspicious activity detection  
 📊 **Resource Inventory** - Identify untagged, orphaned, and cost-optimization opportunities  
 ⚙️ **Configurable Assessments** - YAML-based configuration for flexible scanning  
-📄 **Multiple Output Formats** - JSON, summary, and timestamped reports
+📄 **Enhanced Reporting** - Executive summaries, risk scoring, and prioritized remediation roadmaps  
+🎯 **Actionable Intelligence** - Step-by-step remediation guides with business impact analysis
 
 ## 🚀 Quick Start
 
@@ -39,6 +40,9 @@ python3 security-assessment.py
 
 # 🏢 Multi-account assessment
 python3 multi-account-assessment.py --output summary
+
+# 📊 Generate enhanced HTML report
+python3 enhanced_report.py
 ```
 
 ## ⚙️ Configuration
@@ -122,6 +126,81 @@ python3 multi-account-assessment.py --output json
 python3 multi-account-assessment.py --config my-config.yaml
 ```
 
+### 📊 Enhanced Report Generation
+```bash
+# Generate enhanced report from existing assessment data
+python3 enhanced_report.py
+
+# Generate HTML report with interactive dashboard
+python3 -c "
+from enhanced_report import EnhancedSecurityReport
+import json
+
+# Load existing assessment data
+with open('security-assessment_YYYYMMDD_HHMMSS.json', 'r') as f:
+    data = json.load(f)
+
+reporter = EnhancedSecurityReport()
+enhanced_report = reporter.generate_enhanced_report(data)
+html_file = reporter.generate_html_report(enhanced_report)
+print(f'HTML report: {html_file}')
+"
+```
+
+## 🚀 Enhanced Report Generation
+
+### 📊 Automatic Report Generation
+Enhanced reports are automatically generated when running assessments:
+
+```bash
+# Multi-account assessment automatically generates:
+# 1. Raw JSON assessment data
+# 2. Enhanced JSON report with risk scoring
+# 3. Interactive HTML dashboard
+
+python3 multi-account-assessment.py --output summary
+```
+
+Output:
+```
+Results saved to: security-assessment_20251119_074422.json
+Enhanced report saved to: enhanced_security_report_20251119_074422.json
+HTML report saved to: security_report_20251119_074422.html
+Risk Score: 5.8/10
+Compliance: 68%
+```
+
+### 🎯 Manual Report Generation
+Generate reports from existing assessment data:
+
+```bash
+# From existing JSON assessment file
+python3 enhanced_report.py
+
+# Programmatic generation
+python3 -c "
+from enhanced_report import EnhancedSecurityReport
+import json
+
+with open('your_assessment_file.json', 'r') as f:
+    data = json.load(f)
+
+reporter = EnhancedSecurityReport()
+enhanced_report = reporter.generate_enhanced_report(data)
+html_file = reporter.generate_html_report(enhanced_report)
+print(f'Reports generated: {html_file}')
+"
+```
+
+### 📈 Report Features
+- **Risk Scoring**: Weighted severity scoring (0-10 scale)
+- **Compliance Tracking**: Percentage of checks passing
+- **Prioritized Findings**: Sorted by risk score and business impact
+- **Actionable Remediation**: Step-by-step implementation guides
+- **Interactive Filtering**: Filter findings by severity level
+- **Time-based Roadmap**: Immediate, short-term, and long-term actions
+- **AWS Documentation Links**: Direct links to relevant AWS guides
+
 ## ✅ CIS Benchmark Checks
 
 Currently implemented CIS checks:
@@ -131,6 +210,32 @@ Currently implemented CIS checks:
 - **2.2.1** - EBS volumes encrypted
 - **2.9** - VPC Flow Logs enabled
 - **4.1** - Security groups without unrestricted access
+
+## 📊 Report Types
+
+The tool generates three types of reports:
+
+### 📋 Summary Report (Console Output)
+Quick overview with pass/fail counts and cost savings:
+```
+PRODUCTION:
+  us-east-1: CIS 2✅/3❌ | Savings: $15.30/mo
+  us-west-2: CIS 4✅/1❌ | Savings: $7.20/mo
+```
+
+### 📄 Enhanced JSON Report
+Comprehensive report with risk scoring and remediation guidance:
+- Executive summary with overall risk score
+- Detailed findings with business impact analysis
+- Prioritized remediation roadmap
+- Step-by-step remediation instructions
+
+### 🌐 Interactive HTML Dashboard
+Professional web-based report featuring:
+- **Executive Dashboard** - Risk metrics and compliance overview
+- **Interactive Findings** - Filterable by severity with detailed remediation steps
+- **Visual Roadmap** - Time-based action planning (immediate/short-term/long-term)
+- **Responsive Design** - Works on desktop and mobile devices
 
 ## 📊 Sample Output
 
@@ -144,7 +249,41 @@ STAGING:
   us-east-1: CIS 5✅/0❌ | Savings: $0.00/mo
 ```
 
-### 📄 JSON Format
+### 📄 Enhanced Report Format
+```json
+{
+  "executive_summary": {
+    "overall_risk_score": 5.8,
+    "compliance_percentage": 0.0,
+    "critical_findings": 0,
+    "high_findings": 1,
+    "high_priority_actions": 1
+  },
+  "findings": [
+    {
+      "id": "1.2_root_mfa",
+      "title": "Enable MFA for Root Account",
+      "severity": "HIGH",
+      "risk_score": 9.0,
+      "remediation_effort": "LOW",
+      "business_impact": "Prevents account takeover and unauthorized access",
+      "remediation_steps": [
+        "Sign in to AWS Management Console as root user",
+        "Navigate to IAM > Security credentials",
+        "Assign MFA device (hardware token recommended)"
+      ]
+    }
+  ],
+  "remediation_roadmap": {
+    "immediate_action_required": {
+      "timeframe": "0-7 days",
+      "count": 1
+    }
+  }
+}
+```
+
+### 📄 Raw JSON Format
 ```json
 {
   "assessment_timestamp": "2025-11-19T00:45:00",
@@ -171,6 +310,7 @@ STAGING:
 
 - `security-assessment.py` - Single account comprehensive assessment
 - `multi-account-assessment.py` - Multi-account assessment framework
+- `enhanced_report.py` - Enhanced reporting with risk scoring and remediation guidance
 - `config.yaml` - Configuration file (create from example)
 - `config.example.yaml` - Example configuration
 - `cost-analysis-role-policy.json` - IAM policy for assessment role
