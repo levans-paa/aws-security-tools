@@ -4,6 +4,30 @@
 
 ---
 
+## 🚀 Super Quick Start
+
+### One-Command Setup
+```bash
+# Clone and setup everything
+git clone <repo-url>
+cd aws-security-tools
+./setup.sh
+```
+
+### Interactive Launcher
+```bash
+# Easy menu-driven interface
+./run.py
+```
+
+### Make Commands (Even Easier!)
+```bash
+make setup    # Install and configure
+make scan     # Quick single account scan
+make multi    # Multi-account assessment
+make report   # Generate HTML report
+```
+
 ## ✨ Features
 
 🔍 **CIS Benchmark Compliance** - Automated checks against AWS CIS benchmarks  

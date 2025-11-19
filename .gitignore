@@ -58,3 +58,7 @@ logs/
 tmp/
 temp/
 test_*.py
+
+# AWS CLI installation files
+awscliv2.zip
+aws/
