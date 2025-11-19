@@ -154,7 +154,10 @@ class EnhancedSecurityReport:
         """Generate HTML report from enhanced report data"""
         if not output_file:
             timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-            output_file = f'security_report_{timestamp}.html'
+            output_file = f'reports/security_report_{timestamp}.html'
+        
+        # Ensure reports directory exists
+        os.makedirs('reports', exist_ok=True)
         
         html_content = self._create_html_template(enhanced_report)
         
@@ -369,6 +372,7 @@ class EnhancedSecurityReport:
 def main():
     # Find latest assessment file
     import glob
+    import webbrowser
     assessment_files = glob.glob('security-assessment_*.json')
     
     if not assessment_files:
@@ -390,7 +394,8 @@ def main():
     
     # Save enhanced JSON report
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-    json_filename = f'enhanced_security_report_{timestamp}.json'
+    os.makedirs('reports', exist_ok=True)
+    json_filename = f'reports/enhanced_security_report_{timestamp}.json'
     
     with open(json_filename, 'w') as f:
         json.dump(enhanced_report, f, indent=2, default=str)
@@ -402,6 +407,14 @@ def main():
     print(f"HTML report saved to: {html_filename}")
     print(f"Risk Score: {enhanced_report['executive_summary']['overall_risk_score']}/10")
     print(f"Compliance: {enhanced_report['executive_summary']['compliance_percentage']}%")
+    
+    # Open HTML report in browser
+    try:
+        webbrowser.open(f'file://{os.path.abspath(html_filename)}')
+        print("🌐 Opened report in browser")
+    except Exception as e:
+        print(f"⚠️  Could not open browser: {e}")
+        print(f"📁 Manually open: {html_filename}")
 
 if __name__ == "__main__":
     main()

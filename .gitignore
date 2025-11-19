@@ -1,7 +1,6 @@
 # Assessment Results
 security-assessment_*.json
-enhanced_security_report_*.json
-security_report_*.html
+reports/
 
 # Configuration Files (may contain sensitive data)
 config.yaml

@@ -2,6 +2,7 @@
 import boto3
 import yaml
 import json
+import os
 from datetime import datetime
 import argparse
 from pathlib import Path
@@ -198,10 +199,13 @@ class MultiAccountSecurityAssessment:
         # Generate enhanced report
         try:
             from enhanced_report import EnhancedSecurityReport
+            import webbrowser
             reporter = EnhancedSecurityReport()
             enhanced_report = reporter.generate_enhanced_report(results)
             
-            enhanced_filename = f'enhanced_security_report_{timestamp}.json'
+            # Save to reports directory
+            os.makedirs('reports', exist_ok=True)
+            enhanced_filename = f'reports/enhanced_security_report_{timestamp}.json'
             with open(Path(__file__).parent / enhanced_filename, 'w') as f:
                 json.dump(enhanced_report, f, indent=2, default=str)
             
@@ -213,6 +217,14 @@ class MultiAccountSecurityAssessment:
             print(f"HTML report saved to: {html_filename}")
             print(f"Risk Score: {enhanced_report['executive_summary']['overall_risk_score']}/10")
             print(f"Compliance: {enhanced_report['executive_summary']['compliance_percentage']}%")
+            
+            # Open HTML report in browser
+            try:
+                webbrowser.open(f'file://{Path(html_filename).absolute()}')
+                print("🌐 Opened report in browser")
+            except Exception as e:
+                print(f"⚠️  Could not open browser: {e}")
+                
         except ImportError:
             print(f"Results saved to: {filename}")
             print("Enhanced reporting not available")
