@@ -260,9 +260,12 @@ def main():
                 failed = sum(1 for check in cis_results.values() if isinstance(check, dict) and check.get('status') == 'FAIL')
                 
                 inventory = region_data.get('inventory', {})
-                savings = inventory.get('potential_monthly_savings', 0)
+                orphaned_data = region_data.get('orphaned_resources', {})
+                legacy_savings = inventory.get('potential_monthly_savings', 0)
+                orphaned_savings = orphaned_data.get('total_monthly_savings', 0)
+                total_savings = legacy_savings + orphaned_savings
                 
-                print(f"  {region}: CIS {passed}✅/{failed}❌ | Savings: ${savings:.2f}/mo")
+                print(f"  {region}: CIS {passed}✅/{failed}❌ | Savings: ${total_savings:.2f}/mo")
     else:
         print(json.dumps(results, indent=2, default=str))
     
