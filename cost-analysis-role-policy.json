@@ -1,0 +1,46 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "ce:*",
+        "cur:*",
+        "budgets:ViewBudget",
+        "support:DescribeTrustedAdvisorChecks",
+        "support:DescribeTrustedAdvisorCheckResult",
+        "compute-optimizer:*",
+        "ec2:Describe*",
+        "rds:Describe*",
+        "s3:ListAllMyBuckets",
+        "s3:GetBucketLocation",
+        "s3:GetBucketVersioning",
+        "s3:GetBucketLogging",
+        "s3:GetBucketTagging",
+        "s3:GetBucketPolicy",
+        "s3:GetBucketAcl",
+        "elasticloadbalancing:Describe*",
+        "cloudwatch:GetMetricStatistics",
+        "cloudwatch:ListMetrics",
+        "cloudwatch:GetMetricData",
+        "lambda:List*",
+        "lambda:Get*",
+        "iam:GenerateCredentialReport",
+        "iam:GetCredentialReport",
+        "iam:List*",
+        "iam:Get*",
+        "organizations:List*",
+        "organizations:Describe*",
+        "tag:GetResources",
+        "tag:GetTagKeys",
+        "tag:GetTagValues",
+        "resource-groups:*",
+        "config:*",
+        "ecr:Describe*",
+        "ecr:List*",
+        "ecr:Get*"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

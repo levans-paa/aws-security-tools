@@ -1,0 +1,294 @@
+#!/usr/bin/env python3
+import boto3
+import json
+from datetime import datetime, timedelta
+
+def security_assessment(profile=None):
+    """Run comprehensive AWS security assessment with CIS benchmarks, threat intelligence, and resource inventory"""
+    
+    session = boto3.Session(profile_name=profile) if profile else boto3.Session()
+    
+    # Initialize clients
+    securityhub = session.client('securityhub')
+    config = session.client('config')
+    support = session.client('support', region_name='us-east-1')
+    inspector = session.client('inspector2')
+    iam = session.client('iam')
+    s3 = session.client('s3')
+    ec2 = session.client('ec2')
+    cloudtrail = session.client('cloudtrail')
+    guardduty = session.client('guardduty')
+    
+    results = {
+        'timestamp': datetime.now().isoformat(),
+        'security_hub': {},
+        'config_rules': {},
+        'trusted_advisor': {},
+        'inspector': {},
+        'cis_benchmarks': {},
+        'threat_intelligence': {},
+        'resource_inventory': {}
+    }
+    
+    # Existing checks (abbreviated for space)
+    try:
+        findings = securityhub.get_findings(
+            Filters={'SeverityLabel': [{'Value': 'HIGH', 'Comparison': 'EQUALS'}]}
+        )
+        results['security_hub'] = {'high_severity_findings': len(findings['Findings'])}
+    except Exception as e:
+        results['security_hub']['error'] = str(e)
+    
+    try:
+        compliance = config.get_compliance_summary_by_config_rule()
+        results['config_rules'] = compliance['ComplianceSummary']
+    except Exception as e:
+        results['config_rules']['error'] = str(e)
+    
+    try:
+        findings = inspector.list_findings(
+            filterCriteria={'severity': [{'comparison': 'EQUALS', 'value': 'HIGH'}]}
+        )
+        results['inspector'] = {'high_severity_count': len(findings.get('findings', []))}
+    except Exception as e:
+        results['inspector']['error'] = str(e)
+    
+    # Enhanced CIS Benchmarks
+    cis_results = {}
+    
+    # CIS 1.2 - MFA enabled for root account
+    try:
+        summary = iam.get_account_summary()
+        mfa_devices = iam.list_mfa_devices()['MFADevices']
+        root_mfa = any(device['UserName'] == 'root' for device in mfa_devices)
+        
+        cis_results['1.2_root_mfa'] = {
+            'status': 'PASS' if root_mfa else 'FAIL',
+            'description': 'MFA should be enabled for root account'
+        }
+    except Exception as e:
+        cis_results['1.2_root_mfa'] = {'error': str(e)}
+    
+    # CIS 1.5-1.11 - Password policy
+    try:
+        policy = iam.get_account_password_policy()['PasswordPolicy']
+        
+        password_checks = {
+            '1.5_password_length': policy.get('MinimumPasswordLength', 0) >= 14,
+            '1.6_password_lowercase': policy.get('RequireLowercaseCharacters', False),
+            '1.7_password_uppercase': policy.get('RequireUppercaseCharacters', False),
+            '1.8_password_numbers': policy.get('RequireNumbers', False),
+            '1.9_password_symbols': policy.get('RequireSymbols', False),
+            '1.10_password_reuse': policy.get('PasswordReusePrevention', 0) >= 24,
+            '1.11_password_expiry': policy.get('MaxPasswordAge', 999) <= 90
+        }
+        
+        for check, passed in password_checks.items():
+            cis_results[check] = {
+                'status': 'PASS' if passed else 'FAIL',
+                'description': f'Password policy requirement: {check.split("_")[1]}'
+            }
+    except Exception as e:
+        cis_results['1.5_password_policy'] = {'error': str(e)}
+    
+    # CIS 2.2.1 - EBS encryption
+    try:
+        volumes = ec2.describe_volumes()['Volumes']
+        unencrypted = [v['VolumeId'] for v in volumes if not v.get('Encrypted', False)]
+        
+        cis_results['2.2.1_ebs_encryption'] = {
+            'status': 'FAIL' if unencrypted else 'PASS',
+            'unencrypted_volumes': len(unencrypted),
+            'description': 'EBS volumes should be encrypted'
+        }
+    except Exception as e:
+        cis_results['2.2.1_ebs_encryption'] = {'error': str(e)}
+    
+    # CIS 2.9 - VPC Flow Logs
+    try:
+        vpcs = ec2.describe_vpcs()['Vpcs']
+        flow_logs = ec2.describe_flow_logs()['FlowLogs']
+        vpc_with_logs = {fl['ResourceId'] for fl in flow_logs if fl['ResourceType'] == 'VPC'}
+        vpcs_without_logs = [vpc['VpcId'] for vpc in vpcs if vpc['VpcId'] not in vpc_with_logs]
+        
+        cis_results['2.9_vpc_flow_logs'] = {
+            'status': 'FAIL' if vpcs_without_logs else 'PASS',
+            'vpcs_without_logs': len(vpcs_without_logs),
+            'description': 'VPC Flow Logs should be enabled'
+        }
+    except Exception as e:
+        cis_results['2.9_vpc_flow_logs'] = {'error': str(e)}
+    
+    # Existing CIS checks (abbreviated)
+    try:
+        users = iam.list_users()['Users']
+        old_keys = []
+        for user in users:
+            keys = iam.list_access_keys(UserName=user['UserName'])['AccessKeyMetadata']
+            for key in keys:
+                if key['Status'] == 'Active':
+                    age = (datetime.now(key['CreateDate'].tzinfo) - key['CreateDate']).days
+                    if age > 90:
+                        old_keys.append({'user': user['UserName'], 'key_age': age})
+        
+        cis_results['1.4_access_key_rotation'] = {
+            'status': 'FAIL' if old_keys else 'PASS',
+            'old_keys_count': len(old_keys)
+        }
+    except Exception as e:
+        cis_results['1.4_access_key_rotation'] = {'error': str(e)}
+    
+    results['cis_benchmarks'] = cis_results
+    
+    # Threat Intelligence
+    threat_results = {}
+    
+    # GuardDuty findings
+    try:
+        detectors = guardduty.list_detectors()['DetectorIds']
+        if detectors:
+            detector_id = detectors[0]
+            findings = guardduty.list_findings(DetectorId=detector_id)['FindingIds']
+            
+            if findings:
+                finding_details = guardduty.get_findings(
+                    DetectorId=detector_id,
+                    FindingIds=findings[:10]
+                )['Findings']
+                
+                high_severity = [f for f in finding_details if f['Severity'] >= 7.0]
+                threat_results['guardduty'] = {
+                    'total_findings': len(findings),
+                    'high_severity_findings': len(high_severity),
+                    'recent_threats': [f['Type'] for f in high_severity[:5]]
+                }
+            else:
+                threat_results['guardduty'] = {'total_findings': 0}
+        else:
+            threat_results['guardduty'] = {'error': 'GuardDuty not enabled'}
+    except Exception as e:
+        threat_results['guardduty'] = {'error': str(e)}
+    
+    # Suspicious CloudTrail activity
+    try:
+        end_time = datetime.now()
+        start_time = end_time - timedelta(days=7)
+        
+        events = cloudtrail.lookup_events(
+            LookupAttributes=[
+                {'AttributeKey': 'EventName', 'AttributeValue': 'ConsoleLogin'}
+            ],
+            StartTime=start_time,
+            EndTime=end_time
+        )['Events']
+        
+        failed_logins = [e for e in events if 'Failed' in str(e.get('CloudTrailEvent', ''))]
+        
+        threat_results['suspicious_activity'] = {
+            'failed_console_logins': len(failed_logins),
+            'total_console_logins': len(events),
+            'description': 'Failed login attempts in last 7 days'
+        }
+    except Exception as e:
+        threat_results['suspicious_activity'] = {'error': str(e)}
+    
+    results['threat_intelligence'] = threat_results
+    
+    # Resource Inventory
+    inventory_results = {}
+    
+    # Untagged resources
+    try:
+        instances = ec2.describe_instances()['Reservations']
+        untagged_instances = []
+        
+        for reservation in instances:
+            for instance in reservation['Instances']:
+                if not instance.get('Tags') and instance['State']['Name'] != 'terminated':
+                    untagged_instances.append(instance['InstanceId'])
+        
+        volumes = ec2.describe_volumes()['Volumes']
+        untagged_volumes = [v['VolumeId'] for v in volumes if not v.get('Tags')]
+        
+        inventory_results['untagged_resources'] = {
+            'instances': len(untagged_instances),
+            'volumes': len(untagged_volumes),
+            'description': 'Resources without proper tagging'
+        }
+    except Exception as e:
+        inventory_results['untagged_resources'] = {'error': str(e)}
+    
+    # Orphaned resources
+    try:
+        # Unused Elastic IPs
+        addresses = ec2.describe_addresses()['Addresses']
+        unused_eips = [addr['PublicIp'] for addr in addresses if 'InstanceId' not in addr]
+        
+        # Unattached volumes
+        volumes = ec2.describe_volumes()['Volumes']
+        unattached_volumes = [v['VolumeId'] for v in volumes if v['State'] == 'available']
+        
+        # Unused security groups
+        sgs = ec2.describe_security_groups()['SecurityGroups']
+        instances = ec2.describe_instances()['Reservations']
+        used_sgs = set()
+        
+        for reservation in instances:
+            for instance in reservation['Instances']:
+                if instance['State']['Name'] != 'terminated':
+                    for sg in instance['SecurityGroups']:
+                        used_sgs.add(sg['GroupId'])
+        
+        unused_sgs = [sg['GroupId'] for sg in sgs if sg['GroupId'] not in used_sgs and sg['GroupName'] != 'default']
+        
+        inventory_results['orphaned_resources'] = {
+            'unused_eips': len(unused_eips),
+            'unattached_volumes': len(unattached_volumes),
+            'unused_security_groups': len(unused_sgs),
+            'potential_monthly_savings': len(unused_eips) * 3.65 + len(unattached_volumes) * 0.10  # Rough estimate
+        }
+    except Exception as e:
+        inventory_results['orphaned_resources'] = {'error': str(e)}
+    
+    # License compliance (basic check)
+    try:
+        instances = ec2.describe_instances()['Reservations']
+        windows_instances = []
+        
+        for reservation in instances:
+            for instance in reservation['Instances']:
+                if instance['State']['Name'] == 'running':
+                    if 'windows' in instance.get('Platform', '').lower():
+                        windows_instances.append(instance['InstanceId'])
+        
+        inventory_results['license_compliance'] = {
+            'windows_instances': len(windows_instances),
+            'description': 'Windows instances requiring license tracking'
+        }
+    except Exception as e:
+        inventory_results['license_compliance'] = {'error': str(e)}
+    
+    results['resource_inventory'] = inventory_results
+    
+    # Enhanced Summary
+    cis_passed = sum(1 for check in cis_results.values() if isinstance(check, dict) and check.get('status') == 'PASS')
+    cis_failed = sum(1 for check in cis_results.values() if isinstance(check, dict) and check.get('status') == 'FAIL')
+    
+    results['summary'] = {
+        'cis_compliance': {
+            'total_checks': len(cis_results),
+            'passed': cis_passed,
+            'failed': cis_failed,
+            'compliance_percentage': round((cis_passed / len(cis_results)) * 100, 1) if cis_results else 0
+        },
+        'threat_level': 'HIGH' if threat_results.get('guardduty', {}).get('high_severity_findings', 0) > 0 else 'LOW',
+        'cost_optimization_potential': inventory_results.get('orphaned_resources', {}).get('potential_monthly_savings', 0)
+    }
+    
+    return results
+
+if __name__ == "__main__":
+    import sys
+    profile = sys.argv[1] if len(sys.argv) > 1 else None
+    assessment = security_assessment(profile)
+    print(json.dumps(assessment, indent=2, default=str))

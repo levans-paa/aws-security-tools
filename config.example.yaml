@@ -1,0 +1,41 @@
+accounts:
+  - name: "production"
+    profile: "prod-profile"
+    role_arn: "arn:aws:iam::123456789012:role/SecurityAuditRole"
+    external_id: "your-external-id"
+    regions: ["us-east-1", "us-west-2"]
+    
+  - name: "staging"
+    profile: "staging-profile"
+    regions: ["us-east-1"]
+    
+  - name: "current-account"
+    # Uses default AWS credentials
+    regions: ["us-east-1"]
+
+# Assessment configuration
+assessment:
+  cis_checks:
+    - "1.1_root_access_keys"
+    - "1.2_root_mfa"
+    - "1.4_access_key_rotation"
+    - "2.2.1_ebs_encryption"
+    - "2.9_vpc_flow_logs"
+    - "4.1_security_groups"
+  
+  threat_intelligence:
+    enabled: true
+    guardduty_required: false
+    cloudtrail_days: 7
+  
+  resource_inventory:
+    enabled: true
+    tag_compliance: true
+    cost_analysis: true
+
+# Output configuration
+output:
+  format: "json"  # json, html, csv
+  save_to_file: true
+  file_prefix: "security-assessment"
+  include_timestamp: true
