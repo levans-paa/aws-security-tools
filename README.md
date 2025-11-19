@@ -178,9 +178,10 @@ Enhanced reports are automatically generated when running assessments:
 
 ```bash
 # Multi-account assessment automatically generates:
-# 1. Raw JSON assessment data
-# 2. Enhanced JSON report with risk scoring
-# 3. Interactive HTML dashboard
+# 1. Raw JSON assessment data (root directory)
+# 2. Enhanced JSON report with risk scoring (reports/ directory)
+# 3. Interactive HTML dashboard (reports/ directory)
+# 4. Auto-opens HTML report in browser
 
 python3 multi-account-assessment.py --output summary
 ```
@@ -188,8 +189,9 @@ python3 multi-account-assessment.py --output summary
 Output:
 ```
 Results saved to: security-assessment_20251119_074422.json
-Enhanced report saved to: enhanced_security_report_20251119_074422.json
-HTML report saved to: security_report_20251119_074422.html
+Enhanced report saved to: reports/enhanced_security_report_20251119_074422.json
+HTML report saved to: reports/security_report_20251119_074422.html
+🌐 Opened report in browser
 Risk Score: 5.8/10
 Compliance: 68%
 ```
@@ -198,22 +200,20 @@ Compliance: 68%
 Generate reports from existing assessment data:
 
 ```bash
-# From existing JSON assessment file
+# From existing JSON assessment file (auto-opens in browser)
 python3 enhanced_report.py
 
-# Programmatic generation
-python3 -c "
-from enhanced_report import EnhancedSecurityReport
-import json
+# Or use make command
+make report
+```
 
-with open('your_assessment_file.json', 'r') as f:
-    data = json.load(f)
-
-reporter = EnhancedSecurityReport()
-enhanced_report = reporter.generate_enhanced_report(data)
-html_file = reporter.generate_html_report(enhanced_report)
-print(f'Reports generated: {html_file}')
-"
+### 📁 Report Organization
+```
+aws-security-tools/
+├── security-assessment_*.json          # Raw assessment data
+└── reports/
+    ├── enhanced_security_report_*.json # Enhanced reports with risk scoring
+    └── security_report_*.html          # Interactive HTML dashboards
 ```
 
 ### 📈 Report Features
@@ -224,6 +224,7 @@ print(f'Reports generated: {html_file}')
 - **Interactive Filtering**: Filter findings by severity level
 - **Time-based Roadmap**: Immediate, short-term, and long-term actions
 - **AWS Documentation Links**: Direct links to relevant AWS guides
+- **Auto-Open**: Reports automatically open in your default browser
 
 ## ✅ CIS Benchmark Checks
 

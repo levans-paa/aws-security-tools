@@ -53,8 +53,7 @@ run:
 clean:
 	@echo "🧹 Cleaning up generated reports..."
 	@rm -f security-assessment_*.json
-	@rm -f enhanced_security_report_*.json
-	@rm -f security_report_*.html
+	@rm -rf reports/
 	@rm -rf __pycache__
 	@echo "✅ Cleanup complete!"
 
