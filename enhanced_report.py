@@ -368,6 +368,30 @@ class EnhancedSecurityReport:
                             'aws_documentation': template.get('aws_docs', ''),
                             'detected_at': datetime.now().isoformat()
                         })
+                
+                # Add orphaned resources findings
+                orphaned_data = region_data.get('orphaned_resources', {})
+                if orphaned_data and orphaned_data.get('total_monthly_savings', 0) > 0:
+                    for resource_type, resource_info in orphaned_data.get('orphaned_resources', {}).items():
+                        if resource_info.get('count', 0) > 0:
+                            severity = 'HIGH' if resource_info.get('monthly_savings', 0) > 50 else 'MEDIUM'
+                            risk_score = min(8.0, 3.0 + (resource_info.get('monthly_savings', 0) / 10))
+                            
+                            enhanced_findings.append({
+                                'id': f'orphaned_{resource_type}',
+                                'account': account_name,
+                                'region': region,
+                                'title': f'Orphaned {resource_type.replace("_", " ").title()}',
+                                'severity': severity,
+                                'risk_score': risk_score,
+                                'remediation_effort': 'LOW',
+                                'business_impact': f'${resource_info.get("monthly_savings", 0):.2f}/month cost savings',
+                                'remediation_steps': [resource_info.get('recommendation', 'Review and clean up resources')],
+                                'aws_documentation': 'https://docs.aws.amazon.com/cost-management/',
+                                'detected_at': datetime.now().isoformat(),
+                                'resource_count': resource_info.get('count', 0),
+                                'monthly_savings': resource_info.get('monthly_savings', 0)
+                            })
         
         # Sort by risk score descending
         enhanced_findings.sort(key=lambda x: x['risk_score'], reverse=True)
@@ -756,21 +780,20 @@ class EnhancedSecurityReport:
                 </div>
                 <div class="dashboard-card">
                     <div class="metric">
-                        <div class="metric-value">${report.get('raw_assessment_data', {}).get('cost_analysis', {}).get('potential_monthly_savings', {}).get('total', 0):.2f}</div>
-                        <div class="metric-label">Potential Savings</div>
+                        <div class="metric-value">${sum([finding.get('monthly_savings', 0) for finding in report.get('findings', []) if finding.get('id', '').startswith('orphaned_')]):.2f}</div>
+                        <div class="metric-label">Orphaned Resources Savings</div>
                     </div>
                 </div>
                 <div class="dashboard-card">
-                    <h3>Top Cost Services</h3>
-                    <div style="text-align: left;">
-                        {"".join([f"<p><strong>{service}:</strong> ${cost:.2f}</p>" for service, cost in report.get('raw_assessment_data', {}).get('cost_analysis', {}).get('top_cost_services', [])[:3]])}
-                    </div>
-                </div>
-                <div class="dashboard-card">
-                    <h3>Rightsizing Opportunities</h3>
                     <div class="metric">
-                        <div class="metric-value">{len(report.get('raw_assessment_data', {}).get('cost_analysis', {}).get('rightsizing_recommendations', []))}</div>
-                        <div class="metric-label">Instances to Optimize</div>
+                        <div class="metric-value">${report.get('raw_assessment_data', {}).get('cost_analysis', {}).get('potential_monthly_savings', {}).get('total', 0):.2f}</div>
+                        <div class="metric-label">Total Potential Savings</div>
+                    </div>
+                </div>
+                <div class="dashboard-card">
+                    <h3>Orphaned Resources</h3>
+                    <div style="text-align: left;">
+                        {"".join([f"<p><strong>{finding['title']}:</strong> ${finding.get('monthly_savings', 0):.2f}/mo ({finding.get('resource_count', 0)} resources)</p>" for finding in report.get('findings', []) if finding.get('id', '').startswith('orphaned_') and finding.get('monthly_savings', 0) > 0][:5])}
                     </div>
                 </div>
             </div>

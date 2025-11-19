@@ -6,6 +6,7 @@ import os
 from datetime import datetime
 import argparse
 from pathlib import Path
+from orphaned_resources import OrphanedResourcesAnalyzer
 
 class MultiAccountSecurityAssessment:
     def __init__(self, config_file='config.yaml'):
@@ -119,7 +120,12 @@ class MultiAccountSecurityAssessment:
                     if not instance.get('Tags') and instance['State']['Name'] != 'terminated':
                         untagged_instances.append(instance['InstanceId'])
             
-            # Orphaned resources
+            # Orphaned resources analysis
+            orphaned_analyzer = OrphanedResourcesAnalyzer(session)
+            orphaned_results = orphaned_analyzer.analyze_account(region)
+            results['orphaned_resources'] = orphaned_results
+            
+            # Legacy orphaned resources check (keeping for compatibility)
             addresses = ec2.describe_addresses()['Addresses']
             unused_eips = [addr['PublicIp'] for addr in addresses if 'InstanceId' not in addr]
             
