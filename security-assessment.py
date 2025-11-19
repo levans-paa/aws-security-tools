@@ -3,6 +3,72 @@ import boto3
 import json
 from datetime import datetime, timedelta
 
+def cost_analysis(session):
+    """Comprehensive cost analysis using Cost Explorer and Compute Optimizer"""
+    try:
+        ce_client = session.client('ce')
+        
+        # Get cost and usage for last 30 days
+        end_date = datetime.now().strftime('%Y-%m-%d')
+        start_date = (datetime.now() - timedelta(days=30)).strftime('%Y-%m-%d')
+        
+        cost_response = ce_client.get_cost_and_usage(
+            TimePeriod={'Start': start_date, 'End': end_date},
+            Granularity='MONTHLY',
+            Metrics=['BlendedCost'],
+            GroupBy=[{'Type': 'DIMENSION', 'Key': 'SERVICE'}]
+        )
+        
+        # Parse cost data
+        monthly_costs = {}
+        total_cost = 0
+        for result in cost_response['ResultsByTime']:
+            for group in result['Groups']:
+                service = group['Keys'][0]
+                cost = float(group['Metrics']['BlendedCost']['Amount'])
+                monthly_costs[service] = cost
+                total_cost += cost
+        
+        # Get rightsizing recommendations
+        rightsizing_recs = []
+        try:
+            rightsizing_response = ce_client.get_rightsizing_recommendation(
+                Service='AmazonEC2'
+            )
+            for rec in rightsizing_response.get('RightsizingRecommendations', []):
+                if rec.get('ModifyRecommendationDetail'):
+                    savings = float(rec['ModifyRecommendationDetail']['EstimatedMonthlySavings'])
+                    rightsizing_recs.append({
+                        'instance_id': rec['CurrentInstance']['ResourceId'],
+                        'current_type': rec['CurrentInstance']['InstanceType'],
+                        'recommended_type': rec['ModifyRecommendationDetail']['TargetInstances'][0]['InstanceType'],
+                        'monthly_savings': savings
+                    })
+        except Exception as e:
+            print(f"Rightsizing recommendations not available: {e}")
+        
+        # Calculate total potential savings
+        rightsizing_savings = sum(rec['monthly_savings'] for rec in rightsizing_recs)
+        
+        return {
+            'monthly_cost_breakdown': monthly_costs,
+            'total_monthly_cost': total_cost,
+            'rightsizing_recommendations': rightsizing_recs,
+            'potential_monthly_savings': {
+                'rightsizing': rightsizing_savings,
+                'total': rightsizing_savings
+            },
+            'top_cost_services': sorted(monthly_costs.items(), key=lambda x: x[1], reverse=True)[:5]
+        }
+        
+    except Exception as e:
+        return {
+            'error': f'Cost analysis failed: {str(e)}',
+            'monthly_cost_breakdown': {},
+            'total_monthly_cost': 0,
+            'potential_monthly_savings': {'total': 0}
+        }
+
 def security_assessment(profile=None):
     """Run comprehensive AWS security assessment with CIS benchmarks, threat intelligence, and resource inventory"""
     
@@ -270,9 +336,19 @@ def security_assessment(profile=None):
     
     results['resource_inventory'] = inventory_results
     
+    # Cost Analysis
+    print("Running cost analysis...")
+    cost_results = cost_analysis(session)
+    results['cost_analysis'] = cost_results
+    
     # Enhanced Summary
     cis_passed = sum(1 for check in cis_results.values() if isinstance(check, dict) and check.get('status') == 'PASS')
     cis_failed = sum(1 for check in cis_results.values() if isinstance(check, dict) and check.get('status') == 'FAIL')
+    
+    # Calculate total cost optimization potential
+    inventory_savings = inventory_results.get('orphaned_resources', {}).get('potential_monthly_savings', 0)
+    cost_savings = cost_results.get('potential_monthly_savings', {}).get('total', 0)
+    total_savings = inventory_savings + cost_savings
     
     results['summary'] = {
         'cis_compliance': {
@@ -282,7 +358,8 @@ def security_assessment(profile=None):
             'compliance_percentage': round((cis_passed / len(cis_results)) * 100, 1) if cis_results else 0
         },
         'threat_level': 'HIGH' if threat_results.get('guardduty', {}).get('high_severity_findings', 0) > 0 else 'LOW',
-        'cost_optimization_potential': inventory_results.get('orphaned_resources', {}).get('potential_monthly_savings', 0)
+        'cost_optimization_potential': total_savings,
+        'monthly_cost': cost_results.get('total_monthly_cost', 0)
     }
     
     return results

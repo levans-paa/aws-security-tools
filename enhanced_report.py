@@ -458,6 +458,42 @@ class EnhancedSecurityReport:
             </div>
         </div>
 
+        <!-- Cost Analysis Section -->
+        <div class="section">
+            <div class="section-header">
+                <h2>💰 Cost Analysis</h2>
+            </div>
+            <div class="section-content">
+                <div class="dashboard">
+                    <div class="dashboard-card">
+                        <div class="metric">
+                            <div class="metric-value">${report.get('raw_assessment_data', {}).get('cost_analysis', {}).get('total_monthly_cost', 0):.2f}</div>
+                            <div class="metric-label">Monthly Cost</div>
+                        </div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="metric">
+                            <div class="metric-value">${report.get('raw_assessment_data', {}).get('cost_analysis', {}).get('potential_monthly_savings', {}).get('total', 0):.2f}</div>
+                            <div class="metric-label">Potential Savings</div>
+                        </div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Top Cost Services</h3>
+                        <div style="text-align: left;">
+                            {"".join([f"<p><strong>{service}:</strong> ${cost:.2f}</p>" for service, cost in report.get('raw_assessment_data', {}).get('cost_analysis', {}).get('top_cost_services', [])[:3]])}
+                        </div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Rightsizing Opportunities</h3>
+                        <div class="metric">
+                            <div class="metric-value">{len(report.get('raw_assessment_data', {}).get('cost_analysis', {}).get('rightsizing_recommendations', []))}</div>
+                            <div class="metric-label">Instances to Optimize</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Security Findings -->
         <div class="section">
             <div class="section-header">
