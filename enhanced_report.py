@@ -24,24 +24,97 @@ class EnhancedSecurityReport:
                 'remediation_steps': [
                     'Sign in to AWS Management Console as root user',
                     'Navigate to IAM > Security credentials',
-                    'Assign MFA device (hardware token recommended)',
-                    'Test MFA functionality'
+                    'In the Multi-factor authentication (MFA) section, choose Assign MFA device',
+                    'Choose Virtual MFA device or Hardware MFA device',
+                    'Follow the setup wizard to complete MFA configuration',
+                    'Test MFA by signing out and signing back in'
                 ],
                 'aws_docs': 'https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_enable_virtual.html'
             },
+            '1.4_access_key_rotation': {
+                'title': 'Rotate Access Keys Regularly',
+                'severity': 'MEDIUM',
+                'risk_score': 6.0,
+                'remediation_effort': 'MEDIUM',
+                'business_impact': 'Reduces risk of compromised credentials',
+                'remediation_steps': [
+                    'Navigate to IAM > Users in the AWS Management Console',
+                    'Select each user with old access keys',
+                    'Go to Security credentials tab',
+                    'Create new access key before deleting old one',
+                    'Update applications/services with new access key',
+                    'Test applications to ensure they work with new key',
+                    'Delete the old access key once confirmed working'
+                ],
+                'aws_docs': 'https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html#Using_RotateAccessKey'
+            },
             '2.2.1_ebs_encryption': {
                 'title': 'Enable EBS Volume Encryption',
-                'severity': 'MEDIUM',
-                'risk_score': 6.5,
+                'severity': 'HIGH',
+                'risk_score': 7.0,
                 'remediation_effort': 'MEDIUM',
                 'business_impact': 'Protects data at rest from unauthorized access',
                 'remediation_steps': [
-                    'Enable EBS encryption by default in EC2 settings',
-                    'Create encrypted snapshots of existing volumes',
-                    'Replace unencrypted volumes with encrypted ones',
-                    'Update launch templates and AMIs'
+                    'Navigate to EC2 > Account attributes > EBS encryption',
+                    'Enable EBS encryption by default for new volumes',
+                    'For existing volumes: Create snapshot of unencrypted volume',
+                    'Create encrypted volume from snapshot',
+                    'Stop instance and detach original volume',
+                    'Attach new encrypted volume to instance',
+                    'Start instance and verify functionality'
                 ],
                 'aws_docs': 'https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EBSEncryption.html'
+            },
+            '2.9_vpc_flow_logs': {
+                'title': 'Enable VPC Flow Logs',
+                'severity': 'MEDIUM',
+                'risk_score': 5.0,
+                'remediation_effort': 'LOW',
+                'business_impact': 'Enables network traffic monitoring and security analysis',
+                'remediation_steps': [
+                    'Navigate to VPC > Your VPCs in AWS Management Console',
+                    'Select VPC without flow logs enabled',
+                    'Choose Actions > Create flow log',
+                    'Configure destination (CloudWatch Logs or S3)',
+                    'Set appropriate IAM role for flow log delivery',
+                    'Choose traffic type (All, Accepted, or Rejected)',
+                    'Create the flow log and verify it is active'
+                ],
+                'aws_docs': 'https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html'
+            },
+            '4.1_security_groups': {
+                'title': 'Restrict Security Group Rules',
+                'severity': 'HIGH',
+                'risk_score': 8.0,
+                'remediation_effort': 'MEDIUM',
+                'business_impact': 'Prevents unauthorized network access to resources',
+                'remediation_steps': [
+                    'Navigate to EC2 > Security Groups',
+                    'Review inbound rules for 0.0.0.0/0 or ::/0 sources',
+                    'Identify overly permissive rules (especially SSH/RDP)',
+                    'Replace broad CIDR blocks with specific IP ranges',
+                    'Use security group references instead of IP ranges where possible',
+                    'Remove unused or overly broad rules',
+                    'Test connectivity after changes'
+                ],
+                'aws_docs': 'https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-rules-reference.html'
+            },
+            '1.5_password_policy': {
+                'title': 'Configure Strong Password Policy',
+                'severity': 'MEDIUM',
+                'risk_score': 6.0,
+                'remediation_effort': 'LOW',
+                'business_impact': 'Strengthens user account security',
+                'remediation_steps': [
+                    'Navigate to IAM > Account settings',
+                    'In Password policy section, choose Change',
+                    'Set minimum password length (14+ characters recommended)',
+                    'Require uppercase, lowercase, numbers, and symbols',
+                    'Set password expiration (90 days recommended)',
+                    'Prevent password reuse (24 previous passwords)',
+                    'Save the password policy'
+                ],
+                'aws_docs': 'https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_passwords_account-policy.html'
             }
         }
     
