@@ -26,6 +26,9 @@ make setup    # Install and configure
 make scan     # Quick single account scan
 make multi    # Multi-account assessment
 make report   # Generate HTML report
+make aws-setup # Bootstrap AWS user and role setup
+make aws-credentials # Configure AWS credentials
+make target-setup # Setup role in target account
 ```
 
 ## ✨ Features
@@ -50,6 +53,18 @@ pip install -r requirements.txt
 ```bash
 aws configure
 # or use AWS profiles, IAM roles, etc.
+```
+
+### 2️⃣ Alternative: Use Setup Scripts
+```bash
+# Configure AWS credentials with interactive script
+make aws-credentials
+
+# Bootstrap complete AWS setup (creates user, roles, etc.)
+make aws-setup
+
+# Setup role in target account for cross-account access
+make target-setup
 ```
 
 ### 3️⃣ Setup Configuration
@@ -361,6 +376,9 @@ STAGING:
 - `config.example.yaml` - Example configuration
 - `cost-analysis-role-policy.json` - IAM policy for assessment role
 - `cost-analysis-trust-policy.json` - Trust policy for cross-account access
+- `bootstrap-aws-setup.sh` - Bootstrap AWS user and role setup
+- `configure-aws-credentials.sh` - Configure AWS credentials
+- `setup-target-account.sh` - Setup role in target account
 
 ## 🤝 Contributing
 
@@ -381,3 +399,33 @@ This tool requires read-only access to AWS resources. Never grant write permissi
 ## 🆘 Support
 
 For issues and feature requests, please use the GitHub issue tracker.
+
+## 🛠️ Setup Scripts
+
+This repository includes several helper scripts to simplify AWS setup:
+
+### `bootstrap-aws-setup.sh`
+Automates the complete setup process:
+- Creates an IAM user with appropriate permissions
+- Generates static access keys for that user
+- Creates the SecurityAuditRole with required permissions
+- Sets up trust policy with external ID for cross-account access
+- Creates a basic config.yaml file
+
+Run with: `make aws-setup` or `./bootstrap-aws-setup.sh`
+
+### `configure-aws-credentials.sh`
+Simplifies AWS CLI credential configuration:
+- Prompts for access key ID and secret access key
+- Sets default region and output format
+- Tests the configuration
+
+Run with: `make aws-credentials` or `./configure-aws-credentials.sh`
+
+### `setup-target-account.sh`
+Sets up SecurityAuditRole in target accounts for cross-account access:
+- Creates role with appropriate trust policy
+- Attaches required permissions policy
+- Provides instructions for updating config.yaml
+
+Run with: `make target-setup` or `./setup-target-account.sh`

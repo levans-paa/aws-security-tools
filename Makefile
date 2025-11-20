@@ -1,4 +1,4 @@
-.PHONY: setup install scan multi report clean help
+.PHONY: setup install scan multi report clean help aws-setup aws-credentials target-setup
 
 # Default target
 help:
@@ -12,6 +12,9 @@ help:
 	@echo "  make report   - Generate enhanced HTML report"
 	@echo "  make clean    - Remove generated reports"
 	@echo "  make install  - Install as system command"
+	@echo "  make aws-setup - Bootstrap AWS user and role setup"
+	@echo "  make aws-credentials - Configure AWS credentials"
+	@echo "  make target-setup - Setup role in target account"
 
 # Setup and install dependencies
 setup:
@@ -23,6 +26,26 @@ setup:
 	fi
 	@chmod +x *.py setup.sh
 	@echo "✅ Setup complete!"
+
+# Bootstrap AWS setup
+aws-setup:
+	@echo "🔧 Bootstrapping AWS setup..."
+	@chmod +x bootstrap-aws-setup.sh
+	@./bootstrap-aws-setup.sh
+
+# Configure AWS credentials
+aws-credentials:
+	@echo "🔐 Configuring AWS credentials..."
+	@chmod +x configure-aws-credentials.sh
+	@./configure-aws-credentials.sh
+
+# Setup target account
+target-setup:
+	@echo "🏢 Setting up target account..."
+	@chmod +x setup-target-account.sh
+	@./setup-target-account.sh
+
+# Install system-wide (optional)
 
 # Install system-wide (optional)
 install: setup

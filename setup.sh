@@ -68,12 +68,18 @@ fi
 chmod +x security-assessment.py
 chmod +x enhanced_report.py
 chmod +x multi-account-assessment.py
+chmod +x bootstrap-aws-setup.sh
+chmod +x configure-aws-credentials.sh
+chmod +x setup-target-account.sh
 
 echo ""
 echo "🚀 Setup complete! Quick start commands:"
 echo "   ./security-assessment.py                    # Single account scan"
 echo "   ./multi-account-assessment.py --output summary  # Multi-account scan"
 echo "   ./enhanced_report.py                       # Generate enhanced report"
+echo "   make aws-setup                             # Bootstrap AWS setup"
+echo "   make aws-credentials                       # Configure AWS credentials"
+echo "   make target-setup                          # Setup role in target account"
 echo ""
 echo "📖 Edit config.yaml to add your account details"
 echo "🔒 Review IAM permissions in cost-analysis-role-policy.json"
