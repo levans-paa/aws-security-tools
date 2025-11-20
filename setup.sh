@@ -18,9 +18,19 @@ if ! command -v pip3 &> /dev/null; then
     exit 1
 fi
 
+# Create virtual environment if it doesn't exist
+if [ ! -d "venv" ]; then
+    echo "📦 Creating virtual environment..."
+    python3 -m venv venv
+fi
+
+# Activate virtual environment
+echo "📦 Activating virtual environment..."
+source venv/bin/activate
+
 # Install dependencies
 echo "📦 Installing Python dependencies..."
-pip3 install -r requirements.txt
+pip install -r requirements.txt
 
 # Check if AWS CLI is installed
 if ! command -v aws &> /dev/null; then
@@ -71,6 +81,11 @@ chmod +x multi-account-assessment.py
 
 echo ""
 echo "🚀 Setup complete! Quick start commands:"
+echo ""
+echo "   # Activate virtual environment first:"
+echo "   source venv/bin/activate"
+echo ""
+echo "   # Then run your scripts:"
 echo "   ./security-assessment.py                    # Single account scan"
 echo "   ./multi-account-assessment.py --output summary  # Multi-account scan"
 echo "   ./enhanced_report.py                       # Generate enhanced report"
